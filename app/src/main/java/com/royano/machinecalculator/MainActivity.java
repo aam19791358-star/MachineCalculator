@@ -8,7 +8,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.content.ClipboardManager;
 import android.content.ClipData;
-import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
@@ -143,6 +142,9 @@ public class MainActivity extends Activity {
     bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(43,58,76)));
     LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(8));bp.setMargins(0,dp(8),0,dp(12));body.addView(bar,bp);
     panel(body,"🎯 خروجی نهایی دوره","در پایان مسیر، یک بسته نمونه‌کار شامل کپشن، طراحی پست، استوری و سناریوی ویدئو آماده می‌کنی تا بتوانی خدماتت را به کسب‌وکارها معرفی کنی.");
+    Button toolboxButton=button("جعبه‌ابزار و پرامپت‌های آماده  ✦");body.addView(toolboxButton,new LinearLayout.LayoutParams(-1,dp(48)));toolboxButton.setOnClickListener(v->toolbox());
+    Button priceButton=button("محاسبه‌گر قیمت خدمات");body.addView(priceButton,new LinearLayout.LayoutParams(-1,dp(46)));priceButton.setOnClickListener(v->priceCalculator());
+    Button roadmapButton=button("برنامه اجرایی ۳۰ روزه");body.addView(roadmapButton,new LinearLayout.LayoutParams(-1,dp(46)));roadmapButton.setOnClickListener(v->roadmap());
     TextView heading=text("مسیر آموزشی تو",19,white,true);heading.setPadding(0,dp(12),0,dp(5));body.addView(heading);
     String[] icons={"🚀","✍️","🎨","🎬","💼","🤝","💰","🏆"};
     for(int i=0;i<modules.length;i++){
@@ -182,4 +184,23 @@ public class MainActivity extends Activity {
     done.setOnClickListener(v->{String k="lesson_"+x+"_"+y;if(!prefs.getBoolean(k,false))prefs.edit().putBoolean(k,true).putInt("done",prefs.getInt("done",0)+1).apply();new AlertDialog.Builder(this).setMessage("پیشرفتت ذخیره شد. آفرین!").setPositiveButton("ادامه", (d,w)->module(x)).show();});
     Button back=button("بازگشت به فهرست درس‌ها");body.addView(back);back.setOnClickListener(v->module(x));
   }
+
+  void copyText(String value){ClipboardManager cm=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);cm.setPrimaryClip(ClipData.newPlainText("پرامپت آماده",value));Toast.makeText(this,"پرامپت کپی شد؛ آن را در ابزار هوش مصنوعی جای‌گذاری کن.",Toast.LENGTH_LONG).show();}
+  String promptFor(int x,int y){
+    String[] p={
+      "نقش تو مربی کسب‌وکارهای کوچک است. من تازه‌کارم و روزانه ۶۰ دقیقه وقت دارم. سه خدمت ساده و قابل فروش پیشنهاد بده. برای هرکدام مهارت لازم، ابزار، نمونه‌کار و برنامه تمرین ۷ روزه بنویس. درآمد قطعی وعده نده.",
+      "برای کسب‌وکار محلی در حوزه [حوزه] یک خروجی حرفه‌ای درباره [موضوع] آماده کن. مخاطب [مخاطب] و لحن [لحن] است. اطلاعات تأییدشده: [اطلاعات]. اگر داده مهمی کم است سؤال بپرس و چیزی را حدس نزن.",
+      "برای محصول [نام] با ویژگی‌های [ویژگی‌ها] سه ایده تصویر تبلیغاتی پیشنهاد بده. سوژه، پس‌زمینه، نور، زاویه و فضای خالی برای متن فارسی را مشخص کن. لوگو یا نوشته ساختگی نساز.",
+      "برای معرفی [محصول] یک سناریوی ویدئوی عمودی ۲۰ ثانیه‌ای بنویس. جدول زمان، تصویر هر نما، متن گوینده، نوشته روی تصویر و دعوت به اقدام را ارائه کن. فقط از اطلاعات واقعی استفاده کن: [اطلاعات].",
+      "برای [نوع کسب‌وکار] سه بسته خدمات تولید محتوا در سطح پایه، استاندارد و ویژه طراحی کن. تعداد خروجی، زمان تحویل، دفعات اصلاح و موارد خارج از تعهد را روشن کن. قیمت را بدون داده حدس نزن.",
+      "برای کسب‌وکار [حوزه] سه فرصت بهبود مشخص پیدا کن و یک پیام کوتاه و شخصی‌سازی‌شده برای پیشنهاد همکاری بنویس؛ بدون اغراق و وعده فروش.",
+      "برای خدمت [شرح] قیمت پیشنهادی را محاسبه کن: ساعت کار [عدد]، نرخ ساعتی [عدد]، هزینه مستقیم [عدد]، ذخیره اصلاحات [عدد]. فرض‌ها را جدا بنویس.",
+      "برای کسب‌وکار فرضی [حوزه] سه کپشن، دو ایده پست، سه استوری و سناریوی ویدئوی ۲۰ ثانیه‌ای بساز. مخاطب [مخاطب] و هدف [هدف] است. داده ساختگی را فرضی مشخص کن."
+    };return p[Math.min(x,p.length-1)];
+  }
+  void toolbox(){base("جعبه‌ابزار حرفه‌ای","قالب‌ها را کپی کن و اطلاعات داخل کروشه را جایگزین کن.");String[] n={"ایده درآمدی","کپشن تبلیغاتی","تصویر محصول","سناریوی ویدئو","بسته خدمات","پیام جذب مشتری","قیمت‌گذاری","پروژه کامل"};for(int i=0;i<n.length;i++){final int k=i;panel(body,(i+1)+". "+n[i],"قالب آماده و قابل ویرایش");Button b=button("کپی قالب");body.addView(b,new LinearLayout.LayoutParams(-1,dp(44)));b.setOnClickListener(v->copyText(promptFor(k,1)));}Button back=button("بازگشت");body.addView(back);back.setOnClickListener(v->home());}
+  void priceCalculator(){base("محاسبه‌گر قیمت خدمات","اعداد را به تومان وارد کن؛ نتیجه یک برآورد اولیه است.");EditText h=field("ساعت کار");EditText r=field("نرخ هدف هر ساعت به تومان");EditText c=field("هزینه مستقیم به تومان");EditText z=field("ذخیره اصلاحات و مدیریت به تومان");TextView out=text("قیمت پیشنهادی اینجا نمایش داده می‌شود.",16,accent,true);body.addView(out);Button go=button("محاسبه قیمت");body.addView(go,new LinearLayout.LayoutParams(-1,dp(50)));go.setOnClickListener(v->{try{long total=Long.parseLong(h.getText().toString())*Long.parseLong(r.getText().toString())+(c.length()==0?0:Long.parseLong(c.getText().toString()))+(z.length()==0?0:Long.parseLong(z.getText().toString()));out.setText("قیمت پایه پیشنهادی: "+String.format(Locale.US,"%,d",total)+" تومان\nنرخ بازار، تجربه و ارزش خروجی را نیز بررسی کن.");}catch(Exception e){Toast.makeText(this,"ساعت و نرخ ساعتی را درست وارد کن.",Toast.LENGTH_SHORT).show();}});Button back=button("بازگشت");body.addView(back);back.setOnClickListener(v->home());}
+  EditText field(String hint){EditText e=new EditText(this);e.setSingleLine(true);e.setHint(hint);e.setInputType(2);e.setTextColor(white);e.setHintTextColor(muted);body.addView(e);return e;}
+  void roadmap(){base("برنامه اجرایی ۳۰ روزه","هر اقدام را انجام دادی علامت بزن؛ وضعیت در گوشی ذخیره می‌شود.");String[] t={"روز ۱ تا ۳: انتخاب حوزه مشتری و بررسی ۱۰ کسب‌وکار","روز ۴ تا ۷: تمرین پرامپت‌نویسی و تولید خروجی","روز ۸ تا ۱۰: ساخت نمونه‌کار اول","روز ۱۱ تا ۱۴: ساخت دو نمونه‌کار دیگر","روز ۱۵ تا ۱۷: تعریف بسته خدمات","روز ۱۸ تا ۲۰: قیمت‌گذاری و معرفی خدمات","روز ۲۱ تا ۲۴: تهیه فهرست ۲۰ مشتری احتمالی","روز ۲۵ تا ۲۷: ارسال پیام‌های شخصی‌سازی‌شده","روز ۲۸ تا ۳۰: پیگیری و اصلاح پیشنهاد"};for(int i=0;i<t.length;i++){final int k=i;CheckBox cb=new CheckBox(this);cb.setText(t[i]);cb.setTextColor(white);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(accent));cb.setChecked(prefs.getBoolean("road_"+i,false));cb.setOnCheckedChangeListener((b,on)->prefs.edit().putBoolean("road_"+k,on).apply());body.addView(cb);}Button back=button("بازگشت");body.addView(back);back.setOnClickListener(v->home());}
+
 }
