@@ -1,4 +1,4 @@
-name: Build AI Income Academy APK
+name: Build AI Income Academy APKs
 on:
   push:
     branches: [ ai-income-app ]
@@ -23,9 +23,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: gradle --no-daemon assembleDebug
+      - name: Build owner and customer APKs
+        run: gradle --no-daemon assembleOwnerDebug assembleCustomerDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: AI-Income-Academy-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: AI-Income-Academy-Owner-APK
+          path: app/build/outputs/apk/owner/debug/app-owner-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-Income-Academy-Customer-APK
+          path: app/build/outputs/apk/customer/debug/app-customer-debug.apk
           if-no-files-found: error
