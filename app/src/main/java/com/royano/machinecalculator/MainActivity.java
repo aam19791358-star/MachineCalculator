@@ -1,154 +1,99 @@
-package com.royano.machinecalculator;
+package com.royano.aiincome;
 
-import android.app.Activity;
+import android.app.*;
 import android.os.Bundle;
+import android.content.*;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.content.res.ColorStateList;
-import android.view.Gravity;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import java.text.DecimalFormat;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
 
 public class MainActivity extends Activity {
-    private TextView display;
-    private String current = "0";
-    private double stored = 0;
-    private String operator = "";
-    private boolean fresh = true;
-
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(18, 24, 32));
-        getWindow().setNavigationBarColor(Color.rgb(18, 24, 32));
-        buildUi();
+  int bg=Color.rgb(12,20,34), card=Color.rgb(25,38,57), accent=Color.rgb(42,190,151), white=Color.WHITE, muted=Color.rgb(177,193,210);
+  LinearLayout root, body;
+  SharedPreferences prefs;
+  String[][] modules={
+    {"شروع از صفر","آشنایی با مسیر درآمدزایی","انتخاب مهارت مناسب","ساخت برنامه ۳۰ روزه"},
+    {"کار با ChatGPT","ساخت حساب و شروع کار","نوشتن پرامپت حرفه‌ای","تولید متن تبلیغاتی","ساخت تقویم محتوا"},
+    {"تولید تصویر با هوش مصنوعی","ساخت تصویر محصول","طراحی پوستر تبلیغاتی","ساخت لوگو و هویت بصری"},
+    {"تولید ویدئو و ریلز","سناریونویسی ویدئو","ساخت ویدئوی کوتاه","زیرنویس و تدوین با موبایل"},
+    {"خدمات قابل فروش","پکیج تولید محتوا","طراحی پست و استوری","ساخت کاتالوگ و منو"},
+    {"نمونه‌کار و جذب مشتری","ساخت نمونه‌کار اول","نوشتن پیشنهاد همکاری","پیدا کردن مشتری اول"},
+    {"قیمت‌گذاری و فروش","محاسبه قیمت خدمات","مذاکره و دریافت سفارش","تحویل حرفه‌ای و گرفتن نظر"},
+    {"پروژه نهایی","ساخت بسته تبلیغاتی کامل","ارائه پروژه و چک‌لیست شروع"}
+  };
+  String[] descriptions={
+    "قرار نیست از قبل مهارتی داشته باشی. در این مسیر با تمرین‌های کوچک، یک خدمت مشخص را انتخاب می‌کنی و قدم‌به‌قدم نمونه‌کار می‌سازی.",
+    "ChatGPT را مثل یک دستیار کاری به کار بگیر: دقیق سؤال بپرس، خروجی را اصلاح کن و متن قابل استفاده برای مشتری بساز.",
+    "با ابزارهای تولید تصویر، برای یک محصول فرضی عکس تبلیغاتی، پوستر و هویت بصری ساده بساز. خروجی هوش مصنوعی را حتماً بازبینی کن.",
+    "از ایده تا سناریو و ویدئوی کوتاه پیش برو. قبل از تحویل، نوشته‌ها، صدا، حق استفاده از素材 و کیفیت نهایی را بررسی کن.",
+    "خدمات کوچک و روشن تعریف کن؛ مشتری باید بداند دقیقاً چه چیزی، در چه زمانی و با چه تعداد اصلاح دریافت می‌کند.",
+    "نمونه‌کار تمرینی بساز و صادقانه مشخص کن که پروژه فرضی است. بعد با پیام شخصی‌سازی‌شده به کسب‌وکارهای مرتبط پیشنهاد بده.",
+    "هزینه زمان، ابزار و اصلاحات را در نظر بگیر. محدوده کار و زمان تحویل را پیش از شروع مکتوب کن.",
+    "یک بسته کامل برای کسب‌وکار فرضی بساز: متن، تصویر، پست و ویدئوی کوتاه؛ سپس با چک‌لیست کیفیت آن را ارزیابی کن."
+  };
+  @Override public void onCreate(Bundle b){super.onCreate(b); prefs=getSharedPreferences("course",0); getWindow().setStatusBarColor(bg); getWindow().setNavigationBarColor(bg); home();}
+  int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
+  TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.RIGHT);if(bold)t.setTypeface(null,Typeface.BOLD);t.setPadding(dp(2),dp(3),dp(2),dp(3));return t;}
+  LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
+  LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
+  void base(String title,String subtitle){
+    root=column();root.setBackgroundColor(bg);root.setPadding(dp(18),dp(14),dp(18),dp(12));
+    TextView brand=text("ROYANO  •  مسیر یادگیری",12,accent,true);brand.setGravity(Gravity.RIGHT);root.addView(brand);
+    TextView h=text(title,25,white,true);h.setPadding(0,dp(12),0,dp(4));root.addView(h);
+    TextView sub=text(subtitle,13,muted,false);root.addView(sub);
+    ScrollView sc=new ScrollView(this);body=column();body.setPadding(0,dp(12),0,dp(20));sc.addView(body);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
+  }
+  void panel(LinearLayout parent,String title,String desc){
+    LinearLayout box=column();box.setBackgroundColor(card);box.setPadding(dp(15),dp(12),dp(15),dp(12));
+    TextView a=text(title,16,white,true);box.addView(a);TextView b=text(desc,13,muted,false);box.addView(b);
+    LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(6),0,dp(6));parent.addView(box,p);
+  }
+  Button button(String label){Button b=new Button(this);b.setText(label);b.setTextColor(white);b.setAllCaps(false);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));return b;}
+  void home(){
+    base("از صفر تا اولین درآمد","یاد بگیر با ابزارهای هوش مصنوعی، خدمات دیجیتال بسازی.");
+    int done=prefs.getInt("done",0);
+    panel(body,"مسیر تو از اینجا شروع می‌شود","بدون نیاز به تجربه قبلی • آموزش فارسی • تمرین‌محور");
+    TextView progress=text("پیشرفت دوره: "+done+" از ۲۶ درس",14,accent,true);body.addView(progress);
+    ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(26);bar.setProgress(done);body.addView(bar,new LinearLayout.LayoutParams(-1,dp(8)));
+    TextView warning=text("هدف دوره تضمین درآمد نیست؛ هدف، یادگیری مهارت و آماده‌سازی برای ارائه خدمات واقعی است.",12,muted,false);warning.setPadding(0,dp(10),0,dp(10));body.addView(warning);
+    for(int i=0;i<modules.length;i++){
+      final int ix=i; boolean locked=i>0&&!prefs.getBoolean("unlocked",false);
+      String status=locked?"🔒 دوره ویژه": "درس‌ها: "+modules[i].length;
+      panel(body,(i+1)+". "+modules[i][0],status+"  •  "+(i==0?"رایگان":"دسترسی کامل"));
+      Button b=button(locked?"مشاهده شرایط دسترسی":"ورود به این بخش");body.addView(b,new LinearLayout.LayoutParams(-1,dp(46)));
+      b.setOnClickListener(v->{if(locked)paywall();else module(ix);});
     }
-
-    private void buildUi() {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(12), dp(8), dp(12), dp(8));
-        root.setBackgroundColor(Color.rgb(18, 24, 32));
-
-        TextView title = new TextView(this);
-        title.setText("ماشین حساب");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(22);
-        title.setGravity(Gravity.CENTER);
-        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        root.addView(title, new LinearLayout.LayoutParams(-1, dp(48)));
-
-        display = new TextView(this);
-        display.setText("۰");
-        display.setTextColor(Color.WHITE);
-        display.setTextSize(42);
-        display.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
-        display.setPadding(dp(8), 0, dp(8), 0);
-        root.addView(display, new LinearLayout.LayoutParams(-1, 0, 1f));
-
-        String[][] keys = {
-            {"AC", "⌫", "%", "÷"},
-            {"7", "8", "9", "×"},
-            {"4", "5", "6", "−"},
-            {"1", "2", "3", "+"},
-            {"±", "0", ".", "="}
-        };
-
-        LinearLayout keypad = new LinearLayout(this);
-        keypad.setOrientation(LinearLayout.VERTICAL);
-        root.addView(keypad, new LinearLayout.LayoutParams(-1, 0, 5f));
-
-        for (int r = 0; r < keys.length; r++) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            keypad.addView(row, new LinearLayout.LayoutParams(-1, 0, 1f));
-
-            for (int c = 0; c < keys[r].length; c++) {
-                final String key = keys[r][c];
-                Button b = new Button(this);
-                b.setText(key);
-                b.setTextSize(22);
-                b.setAllCaps(false);
-                b.setTextColor(Color.WHITE);
-                b.setMinHeight(0);
-                b.setMinimumHeight(0);
-                b.setIncludeFontPadding(true);
-                int bg = isOperator(key) ? Color.rgb(37, 119, 104) :
-                    (key.equals("AC") || key.equals("⌫") || key.equals("%") || key.equals("±")
-                        ? Color.rgb(67, 78, 91) : Color.rgb(37, 47, 60));
-                b.setBackgroundTintList(ColorStateList.valueOf(bg));
-                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1f);
-                p.setMargins(dp(4), dp(4), dp(4), dp(4));
-                row.addView(b, p);
-                b.setOnClickListener(v -> press(key));
-            }
-        }
-        setContentView(root);
-        updateDisplay();
+    Button buy=button("بازکردن تمام دوره با خرید یک‌باره");body.addView(buy,new LinearLayout.LayoutParams(-1,dp(52)));buy.setOnClickListener(v->paywall());
+  }
+  void module(int ix){
+    base(modules[ix][0],"بخش "+(ix+1)+" از "+modules.length);
+    panel(body,"در این بخش چه یاد می‌گیری؟",descriptions[ix]);
+    for(int j=1;j<modules[ix].length;j++){
+      final int x=ix,y=j;String key="lesson_"+x+"_"+y;boolean done=prefs.getBoolean(key,false);
+      Button b=button((done?"✓  ":"")+(j)+". "+modules[ix][j]);body.addView(b,new LinearLayout.LayoutParams(-1,dp(50)));
+      b.setOnClickListener(v->lesson(x,y));
     }
-
-    private boolean isOperator(String s) {
-        return s.equals("÷") || s.equals("×") || s.equals("−") || s.equals("+") || s.equals("=");
-    }
-
-    private void press(String key) {
-        if (key.equals("AC")) { current = "0"; stored = 0; operator = ""; fresh = true; }
-        else if (key.equals("⌫")) {
-            if (!fresh && current.length() > 1) current = current.substring(0, current.length()-1);
-            else current = "0";
-        } else if (key.equals("±")) {
-            if (!current.equals("0")) current = current.startsWith("-") ? current.substring(1) : "-" + current;
-        } else if (key.equals("%")) {
-            try { current = format(Double.parseDouble(current) / 100.0); } catch (Exception ignored) {}
-        } else if (key.equals(".")) {
-            if (fresh) { current = "0."; fresh = false; }
-            else if (!current.contains(".")) current += ".";
-        } else if (isOperator(key)) {
-            if (key.equals("=")) calculate();
-            else {
-                if (!operator.isEmpty() && !fresh) calculate();
-                try { stored = Double.parseDouble(current); } catch (Exception ignored) { stored = 0; }
-                operator = key; fresh = true;
-            }
-        } else {
-            if (fresh || current.equals("0")) current = key;
-            else if (current.length() < 14) current += key;
-            fresh = false;
-        }
-        updateDisplay();
-    }
-
-    private void calculate() {
-        if (operator.isEmpty()) return;
-        double a = stored, b;
-        try { b = Double.parseDouble(current); } catch (Exception e) { b = 0; }
-        switch (operator) {
-            case "+": current = format(a + b); break;
-            case "−": current = format(a - b); break;
-            case "×": current = format(a * b); break;
-            case "÷": current = b == 0 ? "خطا" : format(a / b); break;
-        }
-        operator = "";
-        fresh = true;
-    }
-
-    private String format(double value) {
-        if (Double.isNaN(value) || Double.isInfinite(value)) return "خطا";
-        return new DecimalFormat("0.##########").format(value);
-    }
-
-    private void updateDisplay() {
-        String s = current;
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < s.length(); i++) {
-            char ch = s.charAt(i);
-            if (ch >= '0' && ch <= '9') out.append((char)('۰' + ch - '0'));
-            else if (ch == '.') out.append('٫');
-            else if (ch == '-') out.append('−');
-            else out.append(ch);
-        }
-        display.setText(out.toString());
-    }
-    private int dp(int v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
+    Button back=button("بازگشت به صفحه اصلی");body.addView(back);back.setOnClickListener(v->home());
+  }
+  void lesson(int x,int y){
+    String title=modules[x][y];
+    base(title,"درس عملی • بخش "+(x+1));
+    panel(body,"هدف درس","در پایان این درس باید بتوانی یک خروجی قابل نمایش بسازی، نه اینکه فقط با مفهوم آن آشنا شده باشی.");
+    String[] steps={
+      "۱) یک کسب‌وکار فرضی انتخاب کن؛ مثلاً کافه، فروشگاه پوشاک یا گل‌فروشی.",
+      "۲) درخواستت را واضح بنویس: مخاطب، هدف، سبک، محدودیت‌ها و قالب خروجی را مشخص کن.",
+      "۳) خروجی هوش مصنوعی را بررسی و اصلاح کن؛ اطلاعات ساختگی، غلط املایی و ادعاهای غیرواقعی را حذف کن.",
+      "۴) نتیجه را ذخیره کن و در پوشه نمونه‌کارهایت قرار بده. اگر فرضی است، آن را نمونه‌کار تمرینی معرفی کن."
+    };
+    for(String s:steps)panel(body,s,"");
+    panel(body,"تمرین این درس","یک خروجی کوچک برای یک کسب‌وکار فرضی بساز. کیفیت را با سه معیار وضوح پیام، تناسب با مخاطب و درست‌بودن اطلاعات بررسی کن.");
+    Button done=button("این درس را کامل کردم");body.addView(done,new LinearLayout.LayoutParams(-1,dp(50)));
+    done.setOnClickListener(v->{String k="lesson_"+x+"_"+y;if(!prefs.getBoolean(k,false))prefs.edit().putBoolean(k,true).putInt("done",prefs.getInt("done",0)+1).apply();new AlertDialog.Builder(this).setMessage("پیشرفتت ذخیره شد. آفرین!").setPositiveButton("ادامه", (d,w)->module(x)).show();});
+    Button back=button("بازگشت به فهرست درس‌ها");body.addView(back);back.setOnClickListener(v->module(x));
+  }
+  void paywall(){
+    new AlertDialog.Builder(this).setTitle("دسترسی کامل به دوره").setMessage("نسخه کامل شامل تمام ۸ بخش، تمرین‌ها و پروژه نهایی است. در این نسخه نمایشی، پرداخت واقعی هنوز به درگاه خرید درون‌برنامه‌ای بازار یا مایکت متصل نشده است؛ قبل از انتشار تجاری باید شناسه محصول و پرداخت واقعی اضافه و آزمایش شود.").setPositiveButton("متوجه شدم",null).show();
+  }
 }
