@@ -55,11 +55,11 @@ public class MainActivity extends Activity {
     base("از صفر تا اولین درآمد","یاد بگیر با ابزارهای هوش مصنوعی، خدمات دیجیتال بسازی.");
     int done=prefs.getInt("done",0);
     panel(body,"مسیر تو از اینجا شروع می‌شود","بدون نیاز به تجربه قبلی • آموزش فارسی • تمرین‌محور");
-    TextView progress=text("پیشرفت دوره: "+done+" از ۲۲ درس",14,accent,true);body.addView(progress);
-    ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(22);bar.setProgress(Math.min(done,22));body.addView(bar,new LinearLayout.LayoutParams(-1,dp(8)));
+    TextView progress=text("پیشرفت دوره: "+done+" از ۲۴ درس",14,accent,true);body.addView(progress);
+    ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(24);bar.setProgress(Math.min(done,24));body.addView(bar,new LinearLayout.LayoutParams(-1,dp(8)));
     TextView warning=text("هدف دوره تضمین درآمد نیست؛ هدف، یادگیری مهارت و آماده‌سازی برای ارائه خدمات واقعی است.",12,muted,false);warning.setPadding(0,dp(10),0,dp(10));body.addView(warning);
     for(int i=0;i<modules.length;i++){
-      final int ix=i; boolean locked=false;
+      final int ix=i;
       String status="درس‌ها: "+(modules[i].length-1);
       panel(body,(i+1)+". "+modules[i][0],status+"  •  دسترسی کامل");
       Button b=button(locked?"مشاهده شرایط دسترسی":"ورود به این بخش");body.addView(b,new LinearLayout.LayoutParams(-1,dp(46)));
