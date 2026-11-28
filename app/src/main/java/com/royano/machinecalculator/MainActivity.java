@@ -62,8 +62,8 @@ public class MainActivity extends Activity {
       final int ix=i;
       String status="درس‌ها: "+(modules[i].length-1);
       panel(body,(i+1)+". "+modules[i][0],status+"  •  دسترسی کامل");
-      Button b=button(locked?"مشاهده شرایط دسترسی":"ورود به این بخش");body.addView(b,new LinearLayout.LayoutParams(-1,dp(46)));
-      b.setOnClickListener(v->{if(locked)paywall();else module(ix);});
+      Button b=button("ورود به این بخش");body.addView(b,new LinearLayout.LayoutParams(-1,dp(46)));
+      b.setOnClickListener(v->module(ix));
     }
     panel(body,"دسترسی کامل فعال است","تمام بخش‌ها و درس‌های دوره برای استفاده در دسترس هستند.");
   }
@@ -93,7 +93,5 @@ public class MainActivity extends Activity {
     done.setOnClickListener(v->{String k="lesson_"+x+"_"+y;if(!prefs.getBoolean(k,false))prefs.edit().putBoolean(k,true).putInt("done",prefs.getInt("done",0)+1).apply();new AlertDialog.Builder(this).setMessage("پیشرفتت ذخیره شد. آفرین!").setPositiveButton("ادامه", (d,w)->module(x)).show();});
     Button back=button("بازگشت به فهرست درس‌ها");body.addView(back);back.setOnClickListener(v->module(x));
   }
-  void paywall(){
-    new AlertDialog.Builder(this).setTitle("دسترسی کامل به دوره").setMessage("نسخه کامل شامل تمام ۸ بخش، تمرین‌ها و پروژه نهایی است. در این نسخه نمایشی، پرداخت واقعی هنوز به درگاه خرید درون‌برنامه‌ای بازار یا مایکت متصل نشده است؛ قبل از انتشار تجاری باید شناسه محصول و پرداخت واقعی اضافه و آزمایش شود.").setPositiveButton("متوجه شدم",null).show();
   }
 }
