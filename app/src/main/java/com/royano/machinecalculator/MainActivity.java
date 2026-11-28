@@ -4,14 +4,12 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.content.res.ColorStateList;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.Button;
-import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.text.DecimalFormat;
-import java.util.Locale;
 
 public class MainActivity extends Activity {
     private TextView display;
@@ -30,7 +28,7 @@ public class MainActivity extends Activity {
     private void buildUi() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(16), dp(20), dp(16), dp(16));
+        root.setPadding(dp(12), dp(8), dp(12), dp(8));
         root.setBackgroundColor(Color.rgb(18, 24, 32));
 
         TextView title = new TextView(this);
@@ -39,7 +37,7 @@ public class MainActivity extends Activity {
         title.setTextSize(22);
         title.setGravity(Gravity.CENTER);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        root.addView(title, new LinearLayout.LayoutParams(-1, dp(56)));
+        root.addView(title, new LinearLayout.LayoutParams(-1, dp(48)));
 
         display = new TextView(this);
         display.setText("۰");
@@ -47,7 +45,7 @@ public class MainActivity extends Activity {
         display.setTextSize(42);
         display.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
         display.setPadding(dp(8), 0, dp(8), 0);
-        root.addView(display, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(display, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         String[][] keys = {
             {"AC", "⌫", "%", "÷"},
@@ -56,10 +54,16 @@ public class MainActivity extends Activity {
             {"1", "2", "3", "+"},
             {"±", "0", ".", "="}
         };
-        GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(4);
-        grid.setRowCount(5);
+
+        LinearLayout keypad = new LinearLayout(this);
+        keypad.setOrientation(LinearLayout.VERTICAL);
+        root.addView(keypad, new LinearLayout.LayoutParams(-1, 0, 5f));
+
         for (int r = 0; r < keys.length; r++) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            keypad.addView(row, new LinearLayout.LayoutParams(-1, 0, 1f));
+
             for (int c = 0; c < keys[r].length; c++) {
                 final String key = keys[r][c];
                 Button b = new Button(this);
@@ -67,20 +71,19 @@ public class MainActivity extends Activity {
                 b.setTextSize(22);
                 b.setAllCaps(false);
                 b.setTextColor(Color.WHITE);
-                b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    isOperator(key) ? Color.rgb(37, 119, 104) :
+                b.setMinHeight(0);
+                b.setMinimumHeight(0);
+                b.setIncludeFontPadding(true);
+                int bg = isOperator(key) ? Color.rgb(37, 119, 104) :
                     (key.equals("AC") || key.equals("⌫") || key.equals("%") || key.equals("±")
-                        ? Color.rgb(67, 78, 91) : Color.rgb(37, 47, 60))));
-                GridLayout.LayoutParams p = new GridLayout.LayoutParams(
-                    GridLayout.spec(r, 1, 1f), GridLayout.spec(c, 1, 1f));
-                p.width = 0;
-                p.height = dp(66);
+                        ? Color.rgb(67, 78, 91) : Color.rgb(37, 47, 60));
+                b.setBackgroundTintList(ColorStateList.valueOf(bg));
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1f);
                 p.setMargins(dp(4), dp(4), dp(4), dp(4));
-                grid.addView(b, p);
+                row.addView(b, p);
                 b.setOnClickListener(v -> press(key));
             }
         }
-        root.addView(grid, new LinearLayout.LayoutParams(-1, dp(370)));
         setContentView(root);
         updateDisplay();
     }
