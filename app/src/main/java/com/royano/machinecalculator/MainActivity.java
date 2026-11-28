@@ -6,6 +6,9 @@ import android.content.*;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.content.ClipboardManager;
+import android.content.ClipData;
+import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
@@ -175,7 +178,7 @@ public class MainActivity extends Activity {
     if(parts.length>1) panel(body,"روش اجرا و نکات مهم",parts[1]);
     if(parts.length>2) panel(body,"خروجی و تمرین عملی",parts[2]);
     panel(body,"تمرین این درس","تمرین را در یک فایل جدا انجام بده و نتیجه را در پوشه نمونه‌کارها ذخیره کن. پیش از علامت‌زدن درس، خروجی را از نظر دقت، خوانایی و قابل‌استفاده‌بودن بررسی کن.");
-    Button done=button("این درس را کامل کردم");body.addView(done,new LinearLayout.LayoutParams(-1,dp(50)));
+    Button prompt=button("کپی پرامپت آماده این درس  ⧉");body.addView(prompt,new LinearLayout.LayoutParams(-1,dp(48)));prompt.setOnClickListener(v->copyText(promptFor(x,y)));\n    Button done=button("این درس را کامل کردم  ✓");body.addView(done,new LinearLayout.LayoutParams(-1,dp(50)));
     done.setOnClickListener(v->{String k="lesson_"+x+"_"+y;if(!prefs.getBoolean(k,false))prefs.edit().putBoolean(k,true).putInt("done",prefs.getInt("done",0)+1).apply();new AlertDialog.Builder(this).setMessage("پیشرفتت ذخیره شد. آفرین!").setPositiveButton("ادامه", (d,w)->module(x)).show();});
     Button back=button("بازگشت به فهرست درس‌ها");body.addView(back);back.setOnClickListener(v->module(x));
   }
