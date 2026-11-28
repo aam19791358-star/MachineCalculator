@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.content.*;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
@@ -81,36 +82,82 @@ public class MainActivity extends Activity {
   TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.RIGHT);if(bold)t.setTypeface(null,Typeface.BOLD);t.setPadding(dp(2),dp(3),dp(2),dp(3));return t;}
   LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
   LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
+  GradientDrawable rounded(int color,int stroke){
+    GradientDrawable d=new GradientDrawable();
+    d.setColor(color); d.setCornerRadius(dp(18));
+    if(stroke!=0)d.setStroke(dp(1),stroke);
+    return d;
+  }
   void base(String title,String subtitle){
     root=column();root.setBackgroundColor(bg);root.setPadding(dp(18),dp(14),dp(18),dp(12));
-    TextView brand=text("ROYANO  •  مسیر یادگیری",12,accent,true);brand.setGravity(Gravity.RIGHT);root.addView(brand);
-    TextView h=text(title,25,white,true);h.setPadding(0,dp(12),0,dp(4));root.addView(h);
-    TextView sub=text(subtitle,13,muted,false);root.addView(sub);
-    ScrollView sc=new ScrollView(this);body=column();body.setPadding(0,dp(12),0,dp(20));sc.addView(body);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
+    LinearLayout top=column();
+    TextView brand=text("✦  ROYANO ACADEMY",12,accent,true);
+    brand.setGravity(Gravity.RIGHT);top.addView(brand);
+    TextView h=text(title,25,white,true);h.setPadding(0,dp(10),0,dp(3));top.addView(h);
+    TextView sub=text(subtitle,13,muted,false);top.addView(sub);
+    View line=new View(this);line.setBackgroundColor(Color.rgb(45,67,88));
+    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(1));lp.topMargin=dp(13);top.addView(line,lp);
+    root.addView(top);
+    ScrollView sc=new ScrollView(this);sc.setFillViewport(false);
+    body=column();body.setPadding(0,dp(12),0,dp(24));sc.addView(body);
+    root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
   }
-  void panel(LinearLayout parent,String title,String desc){
-    LinearLayout box=column();box.setBackgroundColor(card);box.setPadding(dp(15),dp(12),dp(15),dp(12));
-    TextView a=text(title,16,white,true);box.addView(a);TextView b=text(desc,13,muted,false);box.addView(b);
-    LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(6),0,dp(6));parent.addView(box,p);
+
+    void panel(LinearLayout parent,String title,String desc){
+    LinearLayout box=column();
+    box.setBackground(rounded(Color.rgb(25,39,59),Color.rgb(42,62,84)));
+    box.setPadding(dp(16),dp(14),dp(16),dp(14));
+    TextView a=text(title,16,white,true);a.setPadding(0,0,0,dp(6));box.addView(a);
+    TextView b=text(desc,13,muted,false);b.setLineSpacing(dp(3),1.05f);box.addView(b);
+    LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);
+    p.setMargins(0,dp(7),0,dp(7));parent.addView(box,p);
   }
-  Button button(String label){Button b=new Button(this);b.setText(label);b.setTextColor(white);b.setAllCaps(false);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));return b;}
-  void home(){
-    base("از صفر تا اولین درآمد","یاد بگیر با ابزارهای هوش مصنوعی، خدمات دیجیتال بسازی.");
+
+    Button button(String label){
+    Button b=new Button(this);b.setText(label);b.setTextColor(Color.rgb(8,28,35));
+    b.setTextSize(14);b.setTypeface(null,Typeface.BOLD);b.setAllCaps(false);
+    b.setPadding(dp(12),dp(8),dp(12),dp(8));
+    b.setBackground(rounded(accent,Color.rgb(78,225,188)));
+    return b;
+  }
+
+    void home(){
+    base("آکادمی درآمد با هوش مصنوعی","از یادگیری تا ساخت اولین خدمت قابل فروش");
     int done=prefs.getInt("done",0);
-    panel(body,"مسیر تو از اینجا شروع می‌شود","بدون نیاز به تجربه قبلی • آموزش فارسی • تمرین‌محور");
-    TextView progress=text("پیشرفت دوره: "+done+" از ۲۴ درس",14,accent,true);body.addView(progress);
-    ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(24);bar.setProgress(Math.min(done,24));body.addView(bar,new LinearLayout.LayoutParams(-1,dp(8)));
-    TextView warning=text("هدف دوره تضمین درآمد نیست؛ هدف، یادگیری مهارت و آماده‌سازی برای ارائه خدمات واقعی است.",12,muted,false);warning.setPadding(0,dp(10),0,dp(10));body.addView(warning);
+    LinearLayout hero=column();
+    hero.setPadding(dp(18),dp(18),dp(18),dp(18));
+    hero.setBackground(rounded(Color.rgb(23,66,75),Color.rgb(42,190,151)));
+    TextView tag=text("نقشه راه عملی کسب درآمد",12,Color.rgb(132,245,211),true);hero.addView(tag);
+    TextView title=text("مهارت بساز؛ نمونه‌کار تولید کن؛ مشتری پیدا کن.",22,white,true);
+    title.setPadding(0,dp(8),0,dp(8));hero.addView(title);
+    TextView desc=text("یک مسیر قدم‌به‌قدم برای شروع خدمات دیجیتال با کمک ابزارهای هوش مصنوعی؛ حتی اگر امروز از صفر شروع می‌کنی.",13,Color.rgb(221,241,239),false);
+    desc.setLineSpacing(dp(3),1.05f);hero.addView(desc);
+    LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.setMargins(0,dp(6),0,dp(14));body.addView(hero,hp);
+    TextView progress=text("پیشرفت یادگیری  •  "+done+" از ۲۴ درس",14,accent,true);body.addView(progress);
+    ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+    bar.setMax(24);bar.setProgress(Math.min(done,24));
+    bar.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+    bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(43,58,76)));
+    LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(8));bp.setMargins(0,dp(8),0,dp(12));body.addView(bar,bp);
+    panel(body,"🎯 خروجی نهایی دوره","در پایان مسیر، یک بسته نمونه‌کار شامل کپشن، طراحی پست، استوری و سناریوی ویدئو آماده می‌کنی تا بتوانی خدماتت را به کسب‌وکارها معرفی کنی.");
+    TextView heading=text("مسیر آموزشی تو",19,white,true);heading.setPadding(0,dp(12),0,dp(5));body.addView(heading);
+    String[] icons={"🚀","✍️","🎨","🎬","💼","🤝","💰","🏆"};
     for(int i=0;i<modules.length;i++){
       final int ix=i;
-      String status="درس‌ها: "+(modules[i].length-1);
-      panel(body,(i+1)+". "+modules[i][0],status+"  •  دسترسی کامل");
-      Button b=button("ورود به این بخش");body.addView(b,new LinearLayout.LayoutParams(-1,dp(46)));
-      b.setOnClickListener(v->module(ix));
+      LinearLayout item=row();item.setPadding(dp(12),dp(10),dp(12),dp(10));
+      item.setBackground(rounded(card,Color.rgb(42,60,80)));
+      LinearLayout info=column();info.setGravity(Gravity.CENTER_VERTICAL);
+      TextView name=text(icons[i]+"  "+(i+1)+". "+modules[i][0],15,white,true);info.addView(name);
+      TextView sub=text((modules[i].length-1)+" درس آموزشی  •  پروژه و تمرین",12,muted,false);info.addView(sub);
+      item.addView(info,new LinearLayout.LayoutParams(0,-2,1));
+      TextView arrow=text("‹",28,accent,true);arrow.setGravity(Gravity.CENTER);item.addView(arrow);
+      LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(-1,-2);ip.setMargins(0,dp(5),0,dp(5));body.addView(item,ip);
+      item.setOnClickListener(v->module(ix));
     }
-    panel(body,"دسترسی کامل فعال است","تمام بخش‌ها و درس‌های دوره برای استفاده در دسترس هستند.");
+    panel(body,"💡 پیشنهاد شروع","اگر تازه واردی، از بخش اول شروع کن. هر درس را همراه تمرین انجام بده و خروجی‌هایت را در پوشه نمونه‌کار ذخیره کن.");
   }
-  void module(int ix){
+
+    void module(int ix){
     base(modules[ix][0],"بخش "+(ix+1)+" از "+modules.length);
     panel(body,"در این بخش چه یاد می‌گیری؟",descriptions[ix]);
     for(int j=1;j<modules[ix].length;j++){
