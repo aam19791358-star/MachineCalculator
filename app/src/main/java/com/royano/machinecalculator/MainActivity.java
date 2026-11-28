@@ -93,5 +93,4 @@ public class MainActivity extends Activity {
     done.setOnClickListener(v->{String k="lesson_"+x+"_"+y;if(!prefs.getBoolean(k,false))prefs.edit().putBoolean(k,true).putInt("done",prefs.getInt("done",0)+1).apply();new AlertDialog.Builder(this).setMessage("پیشرفتت ذخیره شد. آفرین!").setPositiveButton("ادامه", (d,w)->module(x)).show();});
     Button back=button("بازگشت به فهرست درس‌ها");body.addView(back);back.setOnClickListener(v->module(x));
   }
-  }
 }
