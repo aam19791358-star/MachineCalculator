@@ -9,4 +9,16 @@ android {
   versionCode 1
   versionName '1.0'
  }
+ flavorDimensions += 'edition'
+ productFlavors {
+  owner {
+   dimension 'edition'
+   applicationIdSuffix '.owner'
+   resValue 'string', 'app_name', 'کسب درآمد با هوش مصنوعی - مالک'
+  }
+  customer {
+   dimension 'edition'
+   resValue 'string', 'app_name', 'کسب درآمد با هوش مصنوعی'
+  }
+ }
 }
